@@ -1,0 +1,9 @@
+{
+  "id": "mainframe-syntax-highlighter",
+  "name": "Mainframe Syntax Highlighter (No-Build)",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.5",
+  "description": "Adds Prism-based syntax highlighting for PL/I and JCL code blocks with an optional retro cyberpunk CSS effect — no build step required.",
+  "author": "Thomas",
+  "isDesktopOnly": false
+}

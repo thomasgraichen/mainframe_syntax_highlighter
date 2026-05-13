@@ -1,0 +1,56 @@
+const { Plugin } = require("obsidian");
+
+class MainframeSyntaxHighlighter extends Plugin {
+  async onload() {
+    this.addPrismLanguages();
+
+    ["pl1", "jcl"].forEach((lang) =>
+      this.registerMarkdownCodeBlockProcessor(lang, (src, el) => {
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.className = `language-${lang} retro-cyberpunk`;
+        code.textContent = src;
+        pre.appendChild(code);
+        el.appendChild(pre);
+
+        // Prism is exposed globally in preview/live-preview
+        if (window.Prism?.highlightElement) {
+          window.Prism.highlightElement(code);
+        }
+      })
+    );
+  }
+
+  addPrismLanguages() {
+    const Prism = window.Prism;
+    if (!Prism) return;
+
+    /* ——— PL/I grammar (tiny but covers the basics) ——— */
+    Prism.languages.pl1 = Prism.languages.extend("clike", {
+      comment: { pattern: /\/\*[\s\S]*?\*\//, greedy: true },
+      string: { pattern: /"(?:[^"]|"")*"|'(?:[^']|'')*'/, greedy: true },
+      keyword: /\b(?:DCL|DECLARE|PROC|PROCEDURE|BEGIN|END|IF|THEN|ELSE|DO|SELECT|WHEN|OTHER|OTHERWISE|RETURN|RETURNS|CALL|ON|GO\s+TO|REPEAT|UNTIL|WHILE|PUT|FILE|SKIP|DATA|LIST|PTR|POINTER|PTRVALUE|CHAR|CHARACTER|BIN|BINARY|DEC|DECIMAL|VAR|VARYING|INIT|ADDR|VALUE|BASED|INIT|NULL)\b/i,
+      number: /\b\d+(?:\.\d+)?\b/,
+      operator: /[+\-*\/=<>]/,
+	  preprocessor: {
+		  pattern: /%\w+(?:[^;]*);/,
+		  greedy: true
+		  },
+	  framework: {
+		  pattern: /\b(?:ZENQ\w*|ZAKQTRC\w*)(?=\s|\()/,
+		  greedy: false
+		  },
+    });
+
+    /* ——— JCL grammar ——— */
+    Prism.languages.jcl = {
+      comment: { pattern: /^\/\/\*.*$/m, greedy: true }, // //* comment line
+      keyword: /\b(?:JOB|EXEC|DD|PGM|PROC|INCLUDE|SET|IF|ELSE|ENDIF|GOTO|LABEL)\b/,
+      parameter: /\b(?:DSN|DISP|UNIT|SPACE|SYSOUT|DCB|AMP|VOL|LIKE|SUBSYS)\b/,
+      string: /'(?:[^']|'')*'/,
+      operator: /[=,:]/,
+    };
+  }
+}
+
+module.exports = MainframeSyntaxHighlighter;
